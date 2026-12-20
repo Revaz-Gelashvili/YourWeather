@@ -141,13 +141,10 @@ function renderNow(data) {
     day: "numeric",
     month: "long",
   })} · ${fmtClock(local.minutes)}`;
-  $("now-badge").textContent = data.sample ? "Sample" : "Live";
+  $("now-badge").textContent = data.sample ? "Sample data" : "Live";
   $("now-badge").classList.toggle("badge--sample", !!data.sample);
 
-  $("now-icon").innerHTML = weatherIcon(current.condition, current.is_day, {
-    animated: true,
-    label: current.condition.text,
-  });
+  $("now-icon").innerHTML = weatherIcon(current.condition, current.is_day, { label: current.condition.text });
   $("now-temp").textContent = temp(current, "temp");
   $("now-cond").textContent = current.condition.text;
   $("now-feels").textContent = temp(current, "feelslike");
@@ -241,7 +238,7 @@ function renderDays(data) {
       const rain = Math.max(d.day.daily_chance_of_rain || 0, d.day.daily_chance_of_snow || 0);
       const cond = escapeHtml(d.day.condition.text);
       return `
-        <li class="day${i === 0 ? " day--today" : ""}" style="--i:${i}">
+        <li class="day${i === 0 ? " day--today" : ""}">
           <div class="day__name">
             <b>${dayLabel(d.date, i)}</b>
             <span>${shortDate(d.date)}</span>
@@ -354,10 +351,12 @@ $("locate").addEventListener("click", () => {
 
 // ---------- Greeting & init ----------
 function greet() {
-  const h = new Date().getHours();
-  const part = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  const date = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  $("greeting").textContent = `${part} · ${date}`;
+  $("greeting").textContent = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
   $("year").textContent = new Date().getFullYear();
 }
 

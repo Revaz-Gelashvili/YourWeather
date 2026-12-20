@@ -1,15 +1,15 @@
 @use "variables" as *;
 
 .footer {
-  margin-top: 24px;
-  padding: 40px 0 28px;
+  margin-top: 64px;
+  padding: 32px 0 24px;
   border-top: 1px solid var(--border);
-  background: var(--surface-glass);
+  background: var(--surface);
 
   &__inner {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
   }
@@ -18,16 +18,35 @@
     max-width: 420px;
 
     p {
-      margin-top: 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
       color: var(--muted);
-      font-weight: 600;
     }
   }
 
   &__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px 24px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.15s;
+
+      .icon {
+        width: 14px;
+        height: 14px;
+      }
+
+      &:hover {
+        color: var(--text);
+      }
+    }
   }
 
   &__bottom {
@@ -35,47 +54,19 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px dashed var(--border);
-    font-size: 0.9rem;
-    font-weight: 600;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
     color: var(--muted);
 
-    > span {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
     a {
-      color: var(--accent);
-      font-weight: 800;
+      color: var(--text);
+      font-weight: 500;
 
       &:hover {
         text-decoration: underline;
       }
     }
-  }
-}
-
-.icon--heart {
-  width: 16px;
-  height: 16px;
-  color: #ff6b8b;
-  fill: #ff6b8b;
-  animation: beat 1.6s ease-in-out infinite;
-}
-
-@keyframes beat {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  15% {
-    transform: scale(1.2);
-  }
-  30% {
-    transform: scale(1);
   }
 }

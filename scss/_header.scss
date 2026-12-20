@@ -4,29 +4,29 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--surface-glass);
-  backdrop-filter: saturate(1.6) blur(16px);
-  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 
   &__inner {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 32px;
     max-width: 1120px;
-    height: 72px;
+    height: 60px;
     margin-inline: auto;
     padding-inline: 20px;
 
     @include up($bp-sm) {
-      padding-inline: 28px;
+      padding-inline: 32px;
     }
   }
 
   &__actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin-left: auto;
 
     .units {
@@ -39,22 +39,20 @@
 
 .nav {
   display: none;
-  gap: 4px;
+  gap: 24px;
 
   @include up($bp-md) {
     display: flex;
   }
 
   a {
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 500;
     color: var(--muted);
-    transition: color 0.2s, background-color 0.2s;
+    transition: color 0.15s;
 
     &:hover {
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--text);
     }
   }
 }
@@ -76,10 +74,9 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(13, 18, 34, 0.35);
-  backdrop-filter: blur(3px);
+  background: rgba(0, 0, 0, 0.4);
   opacity: 0;
-  transition: opacity 0.3s var(--ease);
+  transition: opacity 0.25s var(--ease);
 
   &.is-open {
     opacity: 1;
@@ -88,53 +85,43 @@
 
 .drawer {
   position: fixed;
-  inset: 0 auto 0 0;
+  inset: 0 0 0 auto;
   z-index: 50;
   display: flex;
   flex-direction: column;
-  width: min(320px, 86vw);
-  padding: 18px 20px 28px;
+  width: min(300px, 85vw);
+  padding: 12px 20px 24px;
   background: var(--surface);
-  border-right: 1px solid var(--border);
-  box-shadow: var(--shadow);
-  transform: translateX(-105%);
+  border-left: 1px solid var(--border);
+  transform: translateX(100%);
   visibility: hidden;
-  transition: transform 0.4s var(--ease), visibility 0s linear 0.4s;
+  transition: transform 0.3s var(--ease), visibility 0s linear 0.3s;
 
   &.is-open {
     transform: none;
     visibility: visible;
-    transition: transform 0.4s var(--ease), visibility 0s;
+    transition: transform 0.3s var(--ease), visibility 0s;
   }
 
   &__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    height: 36px;
+    margin-bottom: 24px;
   }
 
   &__nav {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-top: 36px;
 
     a {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      font-size: 1.1rem;
-      font-weight: 800;
-      transition: background-color 0.2s, color 0.2s;
-
-      .icon {
-        color: var(--accent);
-      }
+      padding: 14px 0;
+      font-size: 1rem;
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
 
       &:hover {
-        background: var(--accent-soft);
         color: var(--accent);
       }
     }
@@ -144,7 +131,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     margin-top: auto;
   }
 }
