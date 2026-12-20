@@ -1,0 +1,81 @@
+@use "variables" as *;
+
+.footer {
+  margin-top: 24px;
+  padding: 40px 0 28px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-glass);
+
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  &__brand {
+    max-width: 420px;
+
+    p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 800;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.icon--heart {
+  width: 16px;
+  height: 16px;
+  color: #ff6b8b;
+  fill: #ff6b8b;
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.2);
+  }
+  30% {
+    transform: scale(1);
+  }
+}

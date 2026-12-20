@@ -3,106 +3,300 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="YourWeather — a cozy little weather forecast for any city." />
+    <meta name="theme-color" content="#f3f6fd" />
+    <title>YourWeather</title>
+    <link rel="icon" type="image/svg+xml" href="./public/assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+    />
     <link rel="stylesheet" href="./public/css/style.css" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="./public/js/script.js" defer></script>
+    <script>
+      // Apply the saved (or system) theme before first paint to avoid a flash.
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
+    <script src="./public/utils/weatherIcons.js" defer></script>
     <script src="./public/utils/weatherApi.js" defer></script>
-    <title>Your Weather</title>
+    <script src="./public/js/script.js" defer></script>
   </head>
   <body>
-    <header class="flex h-[60px] justify-between items-center">
-      <div class="mx-[20px] flex items-center gap-[20px]">
-        <a href="#" class="w-[40px]"
-          ><img src="./public/assets/icons/logo.svg" alt="logo"
-        /></a>
-        <div class="hidden md:block">
-          <ul class="flex gap-[20px]">
-            <a href="#"><li>Today</li></a>
-            <a href="#"><li>Weekend</li></a>
-            <a href="#"><li>Contact</li></a>
-          </ul>
-        </div>
-        <img
-          id="menu"
-          class="md:hidden w-[40px] cursor-pointer"
-          src="./public/assets/icons/menu.svg"
-          alt="menu"
-        />
-      </div>
+    <!-- Icon sprite: UI icons (stroke, currentColor) + gradients for weather illustrations -->
+    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g-sun" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFE27A" />
+          <stop offset="1" stop-color="#FFAA33" />
+        </linearGradient>
+        <linearGradient id="g-moon" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFF6D5" />
+          <stop offset="1" stop-color="#F7CF6B" />
+        </linearGradient>
+        <linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF" />
+          <stop offset="1" stop-color="#D3DDEF" />
+        </linearGradient>
+        <linearGradient id="g-cloud-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#E3E9F5" />
+          <stop offset="1" stop-color="#AEBCD6" />
+        </linearGradient>
+        <linearGradient id="g-cloud-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#B9C4DA" />
+          <stop offset="1" stop-color="#7E8CAB" />
+        </linearGradient>
+        <linearGradient id="g-drop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7CC4FF" />
+          <stop offset="1" stop-color="#3D8BFF" />
+        </linearGradient>
+        <linearGradient id="g-bolt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFE27A" />
+          <stop offset="1" stop-color="#FF9F1C" />
+        </linearGradient>
+      </defs>
 
-      <div class="right-sec flex items-center gap-[20px] mr-[20px]">
-        <button class="themeToggle hidden sm:block sm:w-[40px]">
-          <img
-            src="./public/assets/icons/day-mode.svg"
-            alt="day/night-mode"
-            class="themeIcon"
-          />
-        </button>
-        <div class="search-wrapper">
-          <input class="search" type="search" placeholder="Search..." />
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.8 6.8 0 0 0 10.8 10.8z" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></symbol>
+      <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></symbol>
+      <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z" /></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7" /></symbol>
+      <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z" /><path d="M12 12v6.5a2 2 0 0 0 4 0" /></symbol>
+      <symbol id="i-uv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" /><path d="M12 3v1.5M12 19.5V21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M3 12h1.5M19.5 12H21M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 18.5a9.5 9.5 0 1 1 17 0" /><path d="m12 14 4-4.5" /><circle cx="12" cy="14" r="1" /></symbol>
+      <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 3v6M9 6l3-3 3 3" /><path d="M5.5 18a6.5 6.5 0 0 1 13 0" /><path d="M2 18h20M2 21h20" /></symbol>
+      <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M12 3v6M9 6l3 3 3-3" /><path d="M5.5 18a6.5 6.5 0 0 1 13 0" /><path d="M2 18h20M2 21h20" /></symbol>
+      <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.4-4.5-9.1-9.3C1.8 7.5 4 4.5 7.1 4.5c2 0 3.4 1.1 4.9 3 1.5-1.9 2.9-3 4.9-3 3.1 0 5.3 3 4.2 6.2C19.4 15.5 12 20 12 20z" /></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></symbol>
+    </svg>
+
+    <header class="header" id="top">
+      <div class="header__inner">
+        <a href="#top" class="brand" aria-label="YourWeather home">
+          <img src="./public/assets/icons/logo.svg" alt="" width="40" height="40" />
+          <span class="brand__name">Your<b>Weather</b></span>
+        </a>
+
+        <nav class="nav" aria-label="Main">
+          <a href="#today">Today</a>
+          <a href="#week">Week</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="units" role="group" aria-label="Temperature units">
+            <button type="button" class="units__btn" data-unit="c" aria-pressed="true">°C</button>
+            <button type="button" class="units__btn" data-unit="f" aria-pressed="false">°F</button>
+          </div>
+          <button type="button" class="icon-btn theme-toggle" aria-label="Toggle dark mode">
+            <svg class="icon icon--sun"><use href="#i-sun" /></svg>
+            <svg class="icon icon--moon"><use href="#i-moon" /></svg>
+          </button>
+          <button type="button" class="icon-btn menu-btn" id="menu" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+            <svg class="icon"><use href="#i-menu" /></svg>
+          </button>
         </div>
       </div>
     </header>
-    <section class="sidebar">
-      <div id="menu-bar" class="menu-bar flex flex-col gap-[50px] z-40 fixed">
-        <img
-          class="w-[35px] ml-[20px] mt-[20px] mb-auto cursor-pointer"
-          id="close"
-          src="./public/assets/icons/close.svg"
-          alt="close"
-        />
-        <ul class="p-[20px] flex flex-col gap-[50px] mt-auto mb-auto">
-          <a href="#"><li>Today</li></a>
-          <a href="#"><li>Weekend</li></a>
-          <a href="#"><li>Contact</li></a>
-        </ul>
-        <button
-          id="close"
-          type="submit"
-          class="themeToggle mt-auto mb-[80px] cursor-pointer"
-        >
-          <img
-            class="themeIcon w-[40px] ml-[20px]"
-            src="./public/assets/icons/day-mode.svg"
-            alt="day/night-mode"
-          />
+
+    <!-- Mobile drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+      <div class="drawer__head">
+        <span class="brand">
+          <img src="./public/assets/icons/logo.svg" alt="" width="36" height="36" />
+          <span class="brand__name">Your<b>Weather</b></span>
+        </span>
+        <button type="button" class="icon-btn" id="close" aria-label="Close menu">
+          <svg class="icon"><use href="#i-close" /></svg>
         </button>
       </div>
-    </section>
-    <section class="main-content flex justify-center">
-      <div class="container px-10 sm:px-[20px] pt-[110px]">
-        <div class="search-wrapper w-full">
+      <nav class="drawer__nav" aria-label="Mobile">
+        <a href="#today"><svg class="icon"><use href="#i-sun" /></svg>Today</a>
+        <a href="#week"><svg class="icon"><use href="#i-calendar" /></svg>Week</a>
+        <a href="#contact"><svg class="icon"><use href="#i-heart" /></svg>Contact</a>
+      </nav>
+      <div class="drawer__foot">
+        <div class="units" role="group" aria-label="Temperature units">
+          <button type="button" class="units__btn" data-unit="c" aria-pressed="true">°C</button>
+          <button type="button" class="units__btn" data-unit="f" aria-pressed="false">°F</button>
+        </div>
+        <button type="button" class="pill-btn theme-toggle">
+          <svg class="icon icon--sun"><use href="#i-sun" /></svg>
+          <svg class="icon icon--moon"><use href="#i-moon" /></svg>
+          <span class="theme-label">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="intro container">
+        <p class="intro__greeting" id="greeting">Hello</p>
+        <h1 class="intro__title">What's the sky like <span>today?</span></h1>
+
+        <form class="search" id="search-form" role="search" autocomplete="off">
+          <svg class="icon search__icon"><use href="#i-search" /></svg>
           <input
             id="search-weather"
-            class="search-city w-full"
-            type="text"
-            placeholder="Find Your City..."
+            class="search__input"
+            type="search"
+            placeholder="Find your city…"
+            aria-label="City name"
           />
+          <button type="button" class="search__locate" id="locate" aria-label="Use my location" title="Use my location">
+            <svg class="icon"><use href="#i-locate" /></svg>
+          </button>
+          <button type="submit" class="search__submit">Search</button>
+        </form>
+
+        <div class="chips" id="chips" aria-label="Popular cities">
+          <button type="button" class="chip">Tbilisi</button>
+          <button type="button" class="chip">Batumi</button>
+          <button type="button" class="chip">London</button>
+          <button type="button" class="chip">Paris</button>
+          <button type="button" class="chip">Tokyo</button>
+          <button type="button" class="chip">New York</button>
         </div>
-        <div
-          id="weather-image"
-          class="weather-image w-full mt-[40px] h-[100px] sm:h-[150px] md:h-[200px] lg:h-[300px]"
-        >
-          <!-- image in main.scss -->
-        </div>
-        <div class="main-weather-data pt-10 overflow-x-auto">
-          <div class="inline-block min-w-full align-middle">
-            <table class="weather-table min-w-[600px]">
-              <thead>
-                <tr>
-                  <th>Day</th>
-                  <th>Condition</th>
-                  <th>High</th>
-                  <th>Low</th>
-                  <th>Precipitation</th>
-                  <th>Wind</th>
-                </tr>
-              </thead>
-              <tbody id="weather-table-body"></tbody>
-            </table>
+
+        <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="today container" id="today" aria-label="Current weather">
+        <article class="now" id="weather-image">
+          <div class="now__overlay"></div>
+          <div class="now__content">
+            <div class="now__top">
+              <div>
+                <p class="now__place"><svg class="icon"><use href="#i-pin" /></svg><span id="now-place">—</span></p>
+                <p class="now__time" id="now-time">—</p>
+              </div>
+              <span class="badge" id="now-badge">Now</span>
+            </div>
+            <div class="now__main">
+              <div class="now__icon" id="now-icon"></div>
+              <div>
+                <p class="now__temp" id="now-temp">—</p>
+                <p class="now__cond" id="now-cond">—</p>
+              </div>
+            </div>
+            <div class="now__bottom">
+              <span><svg class="icon"><use href="#i-thermo" /></svg>Feels like <b id="now-feels">—</b></span>
+              <span><svg class="icon"><use href="#i-arrow-up" /></svg>H <b id="now-high">—</b> · L <b id="now-low">—</b></span>
+            </div>
+          </div>
+        </article>
+
+        <div class="highlights">
+          <div class="tile">
+            <span class="tile__icon tile__icon--blue"><svg class="icon"><use href="#i-droplet" /></svg></span>
+            <span class="tile__label">Humidity</span>
+            <span class="tile__value" id="hl-humidity">—</span>
+            <span class="meter"><span class="meter__fill" id="hl-humidity-bar"></span></span>
+          </div>
+          <div class="tile">
+            <span class="tile__icon tile__icon--teal"><svg class="icon"><use href="#i-wind" /></svg></span>
+            <span class="tile__label">Wind</span>
+            <span class="tile__value" id="hl-wind">—</span>
+            <span class="tile__hint" id="hl-wind-dir">—</span>
+          </div>
+          <div class="tile">
+            <span class="tile__icon tile__icon--violet"><svg class="icon"><use href="#i-umbrella" /></svg></span>
+            <span class="tile__label">Chance of rain</span>
+            <span class="tile__value" id="hl-rain">—</span>
+            <span class="meter"><span class="meter__fill meter__fill--violet" id="hl-rain-bar"></span></span>
+          </div>
+          <div class="tile">
+            <span class="tile__icon tile__icon--orange"><svg class="icon"><use href="#i-uv" /></svg></span>
+            <span class="tile__label">UV index</span>
+            <span class="tile__value" id="hl-uv">—</span>
+            <span class="tile__hint" id="hl-uv-level">—</span>
+          </div>
+          <div class="tile">
+            <span class="tile__icon tile__icon--pink"><svg class="icon"><use href="#i-eye" /></svg></span>
+            <span class="tile__label">Visibility</span>
+            <span class="tile__value" id="hl-vis">—</span>
+            <span class="tile__hint" id="hl-vis-hint">—</span>
+          </div>
+          <div class="tile">
+            <span class="tile__icon tile__icon--green"><svg class="icon"><use href="#i-gauge" /></svg></span>
+            <span class="tile__label">Pressure</span>
+            <span class="tile__value" id="hl-pressure">—</span>
+            <span class="tile__hint">hPa</span>
+          </div>
+          <div class="tile tile--wide">
+            <div class="sun-times">
+              <span class="tile__icon tile__icon--yellow"><svg class="icon"><use href="#i-sunrise" /></svg></span>
+              <div>
+                <span class="tile__label">Sunrise</span>
+                <span class="tile__value tile__value--sm" id="hl-sunrise">—</span>
+              </div>
+            </div>
+            <div class="sun-arc" aria-hidden="true">
+              <svg viewBox="0 0 120 50">
+                <path class="sun-arc__track" d="M8 46a52 52 0 0 1 104 0" />
+                <path class="sun-arc__done" id="sun-arc-done" d="M8 46a52 52 0 0 1 104 0" pathLength="100" />
+                <circle class="sun-arc__dot" id="sun-arc-dot" r="5" cx="8" cy="46" />
+              </svg>
+            </div>
+            <div class="sun-times sun-times--end">
+              <div>
+                <span class="tile__label">Sunset</span>
+                <span class="tile__value tile__value--sm" id="hl-sunset">—</span>
+              </div>
+              <span class="tile__icon tile__icon--peach"><svg class="icon"><use href="#i-sunset" /></svg></span>
+            </div>
           </div>
         </div>
+      </section>
+
+      <section class="container block" aria-labelledby="hourly-title">
+        <div class="block__head">
+          <h2 id="hourly-title"><svg class="icon"><use href="#i-clock" /></svg>Next 24 hours</h2>
+        </div>
+        <div class="hourly" id="hourly" tabindex="0" aria-label="Hourly forecast"></div>
+      </section>
+
+      <section class="container block" id="week" aria-labelledby="week-title">
+        <div class="block__head">
+          <h2 id="week-title"><svg class="icon"><use href="#i-calendar" /></svg><span id="week-title-text">Forecast</span></h2>
+        </div>
+        <ul class="days" id="weather-table-body"></ul>
+      </section>
+    </main>
+
+    <footer class="footer" id="contact">
+      <div class="container footer__inner">
+        <div class="footer__brand">
+          <span class="brand">
+            <img src="./public/assets/icons/logo.svg" alt="" width="36" height="36" />
+            <span class="brand__name">Your<b>Weather</b></span>
+          </span>
+          <p>A cozy little forecast for every city. Have an idea or found a bug? Say hi on GitHub.</p>
+        </div>
+        <div class="footer__links">
+          <a class="pill-btn" href="https://github.com/revaz-gelashvili/yourweather" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-code" /></svg>Source on GitHub
+          </a>
+          <a class="pill-btn" href="#top"><svg class="icon"><use href="#i-arrow-up" /></svg>Back to top</a>
+        </div>
       </div>
-    </section>
+      <div class="container footer__bottom">
+        <span>Made with <svg class="icon icon--heart"><use href="#i-heart" /></svg> in <span id="year">2026</span></span>
+        <span>Powered by <a href="https://www.weatherapi.com/" title="Free Weather API" target="_blank" rel="noopener">WeatherAPI.com</a></span>
+      </div>
+    </footer>
   </body>
 </html>

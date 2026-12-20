@@ -1,8 +1,63 @@
-$borderColor: #ccc;
-$fillColor: #ececec;
-$border-radius: 10px;
-$light-gray: #f5f5f5;
-$dark-gray: #333;
-$blue: #007bff;
-$green: #28a745;
-$yellow: #ffc107;
+// Breakpoints
+$bp-sm: 640px;
+$bp-md: 820px;
+$bp-lg: 1080px;
+
+@mixin up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+@mixin down($bp) {
+  @media (max-width: ($bp - 1px)) {
+    @content;
+  }
+}
+
+// Theme tokens (CSS custom properties so dark mode is a single class switch)
+:root {
+  --bg: #f3f6fd;
+  --blob-1: rgba(167, 139, 250, 0.22);
+  --blob-2: rgba(122, 167, 255, 0.25);
+  --blob-3: rgba(255, 196, 140, 0.2);
+  --surface: #ffffff;
+  --surface-2: #f4f7fd;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --border: #e5eaf5;
+  --text: #1d2440;
+  --muted: #6c7594;
+  --accent: #5b7cfa;
+  --accent-2: #8b6cf6;
+  --accent-soft: #edf1ff;
+  --grad: linear-gradient(135deg, #5b7cfa, #8b6cf6);
+  --focus: rgba(91, 124, 250, 0.35);
+  --shadow-sm: 0 1px 2px rgba(31, 45, 90, 0.04), 0 4px 14px rgba(31, 45, 90, 0.05);
+  --shadow: 0 2px 6px rgba(31, 45, 90, 0.04), 0 18px 40px -18px rgba(31, 45, 90, 0.22);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0d1222;
+  --blob-1: rgba(139, 108, 246, 0.16);
+  --blob-2: rgba(70, 110, 230, 0.16);
+  --blob-3: rgba(255, 160, 90, 0.06);
+  --surface: #151c32;
+  --surface-2: #1b2440;
+  --surface-glass: rgba(16, 22, 41, 0.72);
+  --border: #252f50;
+  --text: #e9edfb;
+  --muted: #9099bd;
+  --accent: #8ea4ff;
+  --accent-2: #b39dff;
+  --accent-soft: rgba(142, 164, 255, 0.12);
+  --focus: rgba(142, 164, 255, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
