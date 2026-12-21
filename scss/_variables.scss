@@ -16,42 +16,29 @@ $bp-lg: 1080px;
 }
 
 // Theme tokens (CSS custom properties so dark mode is a single class switch)
+// Theme tokens: monochrome, one class switch for dark mode
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-2: #f0f2f5;
-  --border: #e2e5ea;
-  --border-strong: #cfd4db;
-  --text: #111418;
-  --muted: #5f6b7a;
-  --accent: #1f6feb;
-  --accent-hover: #1a5fd0;
-  --accent-soft: rgba(31, 111, 235, 0.08);
-  --focus: rgba(31, 111, 235, 0.35);
+  --bg: #ffffff;
+  --surface-2: #f4f4f4;
+  --line: #e4e4e4;
+  --line-strong: #0a0a0a;
+  --text: #0a0a0a;
+  --muted: #6e6e6e;
+  --invert: #ffffff;
   --danger: #c4314b;
-  --danger-soft: rgba(196, 49, 75, 0.08);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --radius-lg: 12px;
-  --radius: 8px;
-  --radius-sm: 6px;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --focus: #0a0a0a;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b0d10;
-  --surface: #12161b;
-  --surface-2: #1a1f26;
-  --border: #242a32;
-  --border-strong: #343c47;
-  --text: #e6e9ed;
-  --muted: #8b95a3;
-  --accent: #4c8dff;
-  --accent-hover: #6a9fff;
-  --accent-soft: rgba(76, 141, 255, 0.12);
-  --focus: rgba(76, 141, 255, 0.4);
+  --bg: #0a0a0a;
+  --surface-2: #161616;
+  --line: #262626;
+  --line-strong: #f2f2f2;
+  --text: #f2f2f2;
+  --muted: #8c8c8c;
+  --invert: #0a0a0a;
   --danger: #ff6b81;
-  --danger-soft: rgba(255, 107, 129, 0.1);
-  --shadow: none;
+  --focus: #f2f2f2;
   color-scheme: dark;
 }

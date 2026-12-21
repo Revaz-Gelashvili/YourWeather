@@ -93,22 +93,3 @@ function weatherIcon(condition, isDay = 1, { label = "" } = {}) {
     : 'aria-hidden="true"';
   return `<svg class="wi wi--${kind}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${ICONS[kind]()}</svg>`;
 }
-
-const BACKGROUNDS = {
-  sunny: "cloud.jpg",
-  clearNight: "sun.jpg",
-  partlyDay: "partly.jpg",
-  partlyNight: "partly.jpg",
-  cloudy: "overcast.jpg",
-  overcast: "overcast.jpg",
-  fog: "fog.jpg",
-  rain: "rain.jpg",
-  thunder: "rain.jpg",
-  snow: "snow.jpg",
-  sleet: "snow.jpg",
-};
-
-function weatherBackground(condition, isDay = 1) {
-  const file = BACKGROUNDS[weatherKind(condition, isDay)] || "default.jpg";
-  return `./public/assets/images/${file}`;
-}

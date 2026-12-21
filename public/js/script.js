@@ -17,7 +17,7 @@ function syncThemeUi() {
   const dark = root.classList.contains("dark");
   document.querySelectorAll(".theme-toggle").forEach((btn) => btn.setAttribute("aria-pressed", String(dark)));
   document.querySelectorAll(".theme-label").forEach((el) => (el.textContent = dark ? "Light mode" : "Dark mode"));
-  themeMeta.setAttribute("content", dark ? "#0d1222" : "#f3f6fd");
+  themeMeta.setAttribute("content", dark ? "#0a0a0a" : "#ffffff");
 }
 
 document.querySelectorAll(".theme-toggle").forEach((btn) =>
@@ -45,7 +45,7 @@ function setDrawer(open) {
     $("close").focus();
   } else {
     backdrop.classList.remove("is-open");
-    setTimeout(() => (backdrop.hidden = true), 300);
+    setTimeout(() => (backdrop.hidden = true), 250);
   }
 }
 
@@ -96,26 +96,12 @@ function parseAstro(str) {
 const fmtClock = (minutes) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 
 function uvLevel(uv) {
-  if (uv < 3) return "Low";
-  if (uv < 6) return "Moderate";
-  if (uv < 8) return "High";
-  if (uv < 11) return "Very high";
-  return "Extreme";
+  if (uv < 3) return "low";
+  if (uv < 6) return "moderate";
+  if (uv < 8) return "high";
+  if (uv < 11) return "very high";
+  return "extreme";
 }
-
-function visHint(km) {
-  if (km >= 10) return "Crystal clear";
-  if (km >= 5) return "Good";
-  if (km >= 2) return "Hazy";
-  return "Poor";
-}
-
-const WIND_DIRS = {
-  N: "North", NNE: "North-northeast", NE: "Northeast", ENE: "East-northeast",
-  E: "East", ESE: "East-southeast", SE: "Southeast", SSE: "South-southeast",
-  S: "South", SSW: "South-southwest", SW: "Southwest", WSW: "West-southwest",
-  W: "West", WNW: "West-northwest", NW: "Northwest", NNW: "North-northwest",
-};
 
 function dayLabel(dateStr, index) {
   if (index === 0) return "Today";
@@ -129,10 +115,11 @@ function shortDate(dateStr) {
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+const precipChance = (day) => Math.max(day.daily_chance_of_rain || 0, day.daily_chance_of_snow || 0);
+
 // ---------- Rendering ----------
 function renderNow(data) {
   const { location, current } = data;
-  const today = data.forecast.forecastday[0];
   const local = parseLocal(location.localtime);
 
   $("now-place").textContent = `${location.name}, ${location.country}`;
@@ -140,58 +127,32 @@ function renderNow(data) {
     weekday: "long",
     day: "numeric",
     month: "long",
-  })} · ${fmtClock(local.minutes)}`;
+  })}, ${fmtClock(local.minutes)} local time`;
   $("now-badge").textContent = data.sample ? "Sample data" : "Live";
   $("now-badge").classList.toggle("badge--sample", !!data.sample);
 
-  $("now-icon").innerHTML = weatherIcon(current.condition, current.is_day, { label: current.condition.text });
+  $("now-icon").innerHTML = weatherIcon(current.condition, current.is_day);
   $("now-temp").textContent = temp(current, "temp");
   $("now-cond").textContent = current.condition.text;
-  $("now-feels").textContent = temp(current, "feelslike");
-  $("now-high").textContent = temp(today.day, "maxtemp");
-  $("now-low").textContent = temp(today.day, "mintemp");
-
-  $("weather-image").style.backgroundImage = `url('${weatherBackground(current.condition, current.is_day)}')`;
 }
 
-function renderHighlights(data) {
+function renderStats(data) {
   const { current } = data;
   const today = data.forecast.forecastday[0];
   const metric = state.unit === "c";
-
-  $("hl-humidity").textContent = `${current.humidity}%`;
-  $("hl-humidity-bar").style.width = `${current.humidity}%`;
-
-  $("hl-wind").textContent = metric ? `${Math.round(current.wind_kph)} km/h` : `${Math.round(current.wind_mph)} mph`;
-  $("hl-wind-dir").textContent = WIND_DIRS[current.wind_dir] || current.wind_dir || "—";
-
-  const rain = Math.max(today.day.daily_chance_of_rain || 0, today.day.daily_chance_of_snow || 0);
-  $("hl-rain").textContent = `${rain}%`;
-  $("hl-rain-bar").style.width = `${rain}%`;
-
-  $("hl-uv").textContent = Math.round(current.uv);
-  $("hl-uv-level").textContent = uvLevel(current.uv);
-
-  $("hl-vis").textContent = metric ? `${current.vis_km} km` : `${current.vis_miles} mi`;
-  $("hl-vis-hint").textContent = visHint(current.vis_km);
-
-  $("hl-pressure").textContent = Math.round(current.pressure_mb);
-
-  // Sunrise / sunset arc
   const rise = parseAstro(today.astro.sunrise);
   const set = parseAstro(today.astro.sunset);
-  $("hl-sunrise").textContent = rise != null ? fmtClock(rise) : "—";
-  $("hl-sunset").textContent = set != null ? fmtClock(set) : "—";
 
-  const nowMin = parseLocal(data.location.localtime).minutes;
-  let p = rise != null && set != null && set > rise ? (nowMin - rise) / (set - rise) : 0;
-  p = Math.min(1, Math.max(0, p));
-  const angle = Math.PI * p;
-  const dot = $("sun-arc-dot");
-  dot.setAttribute("cx", (60 - 52 * Math.cos(angle)).toFixed(2));
-  dot.setAttribute("cy", (46 - 52 * Math.sin(angle)).toFixed(2));
-  dot.classList.toggle("is-night", p <= 0 || p >= 1);
-  $("sun-arc-done").style.strokeDasharray = `${(p * 100).toFixed(1)} 100`;
+  $("st-feels").textContent = temp(current, "feelslike");
+  $("st-hilo").textContent = `${temp(today.day, "maxtemp")} / ${temp(today.day, "mintemp")}`;
+  $("st-humidity").textContent = `${current.humidity}%`;
+  $("st-wind").textContent = `${metric ? `${Math.round(current.wind_kph)} km/h` : `${Math.round(current.wind_mph)} mph`} ${current.wind_dir || ""}`.trim();
+  $("st-precip").textContent = `${precipChance(today.day)}%`;
+  $("st-uv").textContent = `${Math.round(current.uv)}, ${uvLevel(current.uv)}`;
+  $("st-vis").textContent = metric ? `${current.vis_km} km` : `${current.vis_miles} mi`;
+  $("st-pressure").textContent = `${Math.round(current.pressure_mb)} hPa`;
+  $("st-sunrise").textContent = rise != null ? fmtClock(rise) : "—";
+  $("st-sunset").textContent = set != null ? fmtClock(set) : "—";
 }
 
 function renderHourly(data) {
@@ -203,16 +164,13 @@ function renderHourly(data) {
 
   $("hourly").innerHTML = hours
     .map((h, i) => {
-      const label = i === 0 ? "Now" : h.time.split(" ")[1];
       const rain = h.chance_of_rain || 0;
       return `
         <div class="hour${i === 0 ? " hour--now" : ""}">
-          <span class="hour__time">${label}</span>
+          <span class="hour__time">${i === 0 ? "Now" : h.time.split(" ")[1]}</span>
           ${weatherIcon(h.condition, h.is_day, { label: h.condition.text })}
           <span class="hour__temp">${temp(h, "temp")}</span>
-          <span class="hour__rain${rain >= 30 ? " is-wet" : ""}">
-            <svg class="icon"><use href="#i-droplet"/></svg>${rain}%
-          </span>
+          <span class="hour__rain">${rain}%</span>
         </div>`;
     })
     .join("");
@@ -221,48 +179,35 @@ function renderHourly(data) {
 function renderDays(data) {
   const days = data.forecast.forecastday;
   const key = state.unit;
-  const lows = days.map((d) => d.day[`mintemp_${key}`]);
-  const highs = days.map((d) => d.day[`maxtemp_${key}`]);
-  const min = Math.min(...lows);
-  const max = Math.max(...highs);
+  const min = Math.min(...days.map((d) => d.day[`mintemp_${key}`]));
+  const max = Math.max(...days.map((d) => d.day[`maxtemp_${key}`]));
   const span = Math.max(1, max - min);
 
-  $("week-title-text").textContent = `${days.length}-day forecast`;
+  $("week-title-text").textContent = `Next ${days.length} days`;
 
   $("weather-table-body").innerHTML = days
     .map((d, i) => {
       const lo = d.day[`mintemp_${key}`];
       const hi = d.day[`maxtemp_${key}`];
       const left = ((lo - min) / span) * 100;
-      const width = Math.max(6, ((hi - lo) / span) * 100);
-      const rain = Math.max(d.day.daily_chance_of_rain || 0, d.day.daily_chance_of_snow || 0);
+      const width = Math.min(Math.max(4, ((hi - lo) / span) * 100), 100 - left);
       const cond = escapeHtml(d.day.condition.text);
       return `
-        <li class="day${i === 0 ? " day--today" : ""}">
-          <div class="day__name">
-            <b>${dayLabel(d.date, i)}</b>
-            <span>${shortDate(d.date)}</span>
-          </div>
-          <div class="day__cond">
-            ${weatherIcon(d.day.condition, 1, { label: d.day.condition.text })}
-            <span>${cond}</span>
-          </div>
-          <div class="day__rain${rain >= 30 ? " is-wet" : ""}">
-            <svg class="icon"><use href="#i-droplet"/></svg>${rain}%
-          </div>
-          <div class="day__range">
-            <span class="day__lo">${Math.round(lo)}°</span>
-            <span class="range"><span class="range__fill" style="left:${left}%;width:${Math.min(width, 100 - left)}%"></span></span>
-            <span class="day__hi">${Math.round(hi)}°</span>
-          </div>
-        </li>`;
+        <tr${i === 0 ? ' class="is-today"' : ""}>
+          <th scope="row"><b>${dayLabel(d.date, i)}</b><span>${shortDate(d.date)}</span></th>
+          <td class="days__cond">${weatherIcon(d.day.condition, 1, { label: d.day.condition.text })}<span>${cond}</span></td>
+          <td class="days__num days__muted">${precipChance(d.day)}%</td>
+          <td class="days__num days__muted">${Math.round(lo)}°</td>
+          <td class="days__range"><span class="range"><span class="range__fill" style="left:${left}%;width:${width}%"></span></span></td>
+          <td class="days__num">${Math.round(hi)}°</td>
+        </tr>`;
     })
     .join("");
 }
 
 function render(data) {
   renderNow(data);
-  renderHighlights(data);
+  renderStats(data);
   renderHourly(data);
   renderDays(data);
 }
@@ -298,11 +243,11 @@ async function loadWeather(query, { silent = false } = {}) {
       render(state.data);
     }
     if (err.kind === "network") {
-      notify("Couldn't reach the weather service — showing sample data for now.", "error");
+      notify("Weather service unavailable. Showing sample data.", "error");
     } else if (!silent) {
       notify(err.message, "error");
     } else {
-      notify("Showing sample data — search for a city to get the live forecast.", "info");
+      notify("Showing sample data. Search for a city to get the live forecast.", "info");
     }
   } finally {
     setLoading(false);
@@ -331,7 +276,7 @@ $("chips").addEventListener("click", (e) => {
 
 $("locate").addEventListener("click", () => {
   if (!navigator.geolocation) {
-    notify("Your browser doesn't support location.", "error");
+    notify("Geolocation is not supported by this browser.", "error");
     return;
   }
   setLoading(true);
@@ -343,24 +288,21 @@ $("locate").addEventListener("click", () => {
     },
     () => {
       setLoading(false);
-      notify("Location access was denied. You can still search by city.", "error");
+      notify("Location access denied. Search by city instead.", "error");
     },
     { timeout: 10000 }
   );
 });
 
-// ---------- Greeting & init ----------
-function greet() {
-  $("greeting").textContent = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  $("year").textContent = new Date().getFullYear();
-}
+// ---------- Init ----------
+$("greeting").textContent = new Date().toLocaleDateString("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+$("year").textContent = new Date().getFullYear();
 
-greet();
 state.data = sampleForecast();
 render(state.data);
 loadWeather(localStorage.getItem("lastCity") || "Tbilisi", { silent: true });

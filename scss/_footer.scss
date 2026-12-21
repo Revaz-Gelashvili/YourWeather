@@ -1,27 +1,18 @@
 @use "variables" as *;
 
 .footer {
-  margin-top: 64px;
-  padding: 32px 0 24px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  margin-top: 72px;
+  border-top: 1px solid var(--line-strong);
 
   &__inner {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 24px;
-  }
-
-  &__brand {
-    max-width: 420px;
-
-    p {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+    gap: 12px 24px;
+    padding-block: 20px 28px;
+    font-size: 0.8rem;
+    color: var(--muted);
   }
 
   &__links {
@@ -32,40 +23,19 @@
     a {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.9rem;
+      gap: 4px;
       font-weight: 500;
-      color: var(--muted);
-      transition: color 0.15s;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
 
       .icon {
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
       }
 
       &:hover {
-        color: var(--text);
-      }
-    }
-  }
-
-  &__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 32px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    font-size: 0.82rem;
-    color: var(--muted);
-
-    a {
-      color: var(--text);
-      font-weight: 500;
-
-      &:hover {
-        text-decoration: underline;
+        color: var(--muted);
       }
     }
   }
